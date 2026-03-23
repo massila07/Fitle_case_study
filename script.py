@@ -21,21 +21,16 @@ def _import_or_exit(module_name: str, pip_name: str | None = None):
             f"Missing dependency '{pkg}'. Install dependencies with: python -m pip install -r requirements.txt"
         ) from e
 
-
 requests = _import_or_exit("requests")
 BeautifulSoup = getattr(_import_or_exit("bs4", pip_name="beautifulsoup4"), "BeautifulSoup")
 
-# Type alias used throughout the codebase. We keep it loose so the script
-# remains editor-friendly even when third-party deps aren't installed.
 Soup = Any
-
 
 def _bs4_parser(is_xml: bool) -> str:
     """Pick the best BeautifulSoup parser available in the current Python install."""
     has_lxml = importlib.util.find_spec("lxml") is not None
     if has_lxml:
         return "lxml-xml" if is_xml else "lxml"
-    # Fallbacks (stdlib). Note: XML parsing will be best-effort without lxml.
     return "html.parser"
 
 DEFAULT_SITES = [
@@ -94,10 +89,8 @@ USER_AGENTS = [
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.3 Safari/605.1.15",
 ]
 
-
 def domain_to_slug(domain: str) -> str:
     return (domain or "").strip().replace(".", "_")
-
 
 def stable_sorted_unique(items: list, key_fn) -> list:
     """Stable unique + sorted helper for deterministic exports."""
@@ -110,7 +103,6 @@ def stable_sorted_unique(items: list, key_fn) -> list:
         seen.add(k)
         uniq.append(it)
     return sorted(uniq, key=key_fn)
-
 
 def canonicalize_sites(raw_sites: list[str]) -> list[str]:
     sites: list[str] = []
@@ -128,7 +120,6 @@ def make_headers() -> dict:
         "Connection": "keep-alive",
         "Upgrade-Insecure-Requests": "1",
     }
-
 
 def fetch_html(url: str, retries: int = 3, timeout: int = 15) -> Optional[Soup]:
     for attempt in range(retries):
@@ -150,10 +141,8 @@ def fetch_html(url: str, retries: int = 3, timeout: int = 15) -> Optional[Soup]:
             if code in (403, 404):
                 return None
         except Exception as e:
-            # Best-effort retry with no backoff (keeps dependencies minimal).
             pass
     return None
-
 
 def fetch_json(url: str) -> Optional[dict | list]:
     try:
@@ -162,7 +151,6 @@ def fetch_json(url: str) -> Optional[dict | list]:
         return r.json()
     except Exception:
         return None
-
 
 def fetch_pdf_bytes(url: str, timeout: int = 25) -> Optional[bytes]:
     try:
@@ -174,7 +162,6 @@ def fetch_pdf_bytes(url: str, timeout: int = 25) -> Optional[bytes]:
         return r.content
     except Exception:
         return None
-
 
 def extract_tables_from_pdf(pdf_url: str, brand: str = "") -> list[dict]:
     """Best-effort table extraction from a size-guide PDF."""
@@ -195,7 +182,6 @@ def extract_tables_from_pdf(pdf_url: str, brand: str = "") -> list[dict]:
                 for table in (page.extract_tables() or []):
                     if not table or len(table) < 2:
                         continue
-                    # Normalize cells
                     norm_rows: list[list[str]] = []
                     for row in table:
                         if not row:
@@ -209,7 +195,6 @@ def extract_tables_from_pdf(pdf_url: str, brand: str = "") -> list[dict]:
                     header = norm_rows[0]
                     data_rows = norm_rows[1:]
 
-                    # If header is empty/mostly numeric, generate column names
                     header_text = " ".join(header).strip().lower()
                     if not header_text or re.fullmatch(r"[\d\s\-–./,]+", header_text):
                         max_cols = max(len(r) for r in norm_rows)
@@ -238,10 +223,8 @@ def extract_tables_from_pdf(pdf_url: str, brand: str = "") -> list[dict]:
 
     return guides
 
-
 def head_ok(url: str) -> bool:
     try:
-        # Many sites block/slow down HEAD. A tiny GET is more compatible.
         r = requests.get(url, headers=make_headers(), timeout=(6, 8), allow_redirects=True, stream=True)
         ok = r.status_code < 400
         try:
@@ -251,7 +234,6 @@ def head_ok(url: str) -> bool:
         return ok
     except Exception:
         return False
-
 
 def extract_product_title(soup: Soup) -> str:
     h1 = soup.find("h1")
@@ -263,10 +245,8 @@ def extract_product_title(soup: Soup) -> str:
     if title:
         t = title.get_text(" ", strip=True)
         if t:
-            # Avoid giant titles with separators
             return t.split("|")[0].strip()
     return ""
-
 
 def extract_size_options_from_product_page(soup: Soup) -> list[dict]:
     """Best-effort extraction of size-like options from a product page."""
@@ -279,13 +259,10 @@ def extract_size_options_from_product_page(soup: Soup) -> list[dict]:
         vv = v.lower()
         if vv in {"xxs", "xs", "s", "m", "l", "xl", "xxl", "2xl", "3xl", "4xl"}:
             return True
-        # Apparel sizes like 36, 38, 40 or 36S (Prada)
         if re.fullmatch(r"\d{2,3}[a-z]?", vv):
             return True
-        # Shoe sizes like 2.5 / 10.5
         if re.fullmatch(r"\d{1,2}(?:\.\d)?", vv):
             return True
-        # Prefixed sizes (EU 42, UK 9, US 10.5)
         if re.fullmatch(r"(?:eu|uk|us)\s*\d{1,3}(?:\.\d)?", vv):
             return True
         return False
@@ -304,7 +281,6 @@ def extract_size_options_from_product_page(soup: Soup) -> list[dict]:
             pass
         return False
 
-    # 1) Common pattern: <select> for combinations / attributes.
     for sel in soup.find_all("select"):
         name = (sel.get("name") or "")
         sel_id = (sel.get("id") or "")
@@ -318,7 +294,6 @@ def extract_size_options_from_product_page(soup: Soup) -> list[dict]:
             if looks_like_size_token(val):
                 sizes.append({"value": val, "available": True})
 
-    # 2) Modern size pickers (buttons/lists) used by many headless storefronts (ex: Prada).
     for el in soup.find_all(["li", "button", "a", "span", "div", "label"]):
         attrs = " ".join(
             [
@@ -343,7 +318,6 @@ def extract_size_options_from_product_page(soup: Soup) -> list[dict]:
 
         sizes.append({"value": val, "available": not is_unavailable(el)})
 
-    # De-duplicate while preserving order
     seen = set()
     out: list[dict] = []
     for s in sizes:
@@ -354,7 +328,6 @@ def extract_size_options_from_product_page(soup: Soup) -> list[dict]:
         out.append(s)
     return out
 
-
 def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
     """Get product URLs from PrestaShop sitemaps and extract titles (and sizes when possible)."""
     base = base.rstrip("/")
@@ -364,7 +337,6 @@ def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
         """Discover sitemap index URLs via robots.txt + common PrestaShop paths."""
         out: list[str] = []
 
-        # robots.txt is the most reliable source (Protextyl exposes sitemapIndex_Shop_1.xml)
         try:
             r = requests.get(base + "/robots.txt", headers=make_headers(), timeout=12)
             if r.ok:
@@ -378,7 +350,6 @@ def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
         except Exception:
             pass
 
-        # Common fallbacks for PrestaShop / generic sites.
         out.extend([
             base + "/sitemap.xml",
             base + "/sitemap.xml.gz",
@@ -388,7 +359,6 @@ def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
             base + "/1_index_sitemap.xml",
         ])
 
-        # De-duplicate while preserving order
         seen: set[str] = set()
         uniq: list[str] = []
         for u in out:
@@ -416,7 +386,6 @@ def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
 
     urls: list[str] = []
 
-    # 1) Try to find a product sitemap via sitemap index.
     sitemap_index: Optional[Soup] = None
     sitemap_index_url: str = ""
     for candidate in discover_sitemap_indexes():
@@ -427,16 +396,11 @@ def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
 
     if sitemap_index:
         child_sitemaps = [loc.get_text(strip=True) for loc in sitemap_index.find_all("loc")]
-        # Prefer product sitemaps. Different generators use different names:
-        # - sitemap_products_1.xml
-        # - sitemap_fr_product_1.xml
-        # - product-sitemap.xml
         product_sitemaps = [
             u for u in child_sitemaps
             if re.search(r"(^|[_\-/])product(s)?([_\-/]|\b)", u, re.I)
         ]
 
-        # If we can't identify product sitemaps, fall back to scanning all child sitemaps.
         scan_sitemaps = product_sitemaps or child_sitemaps
 
         for sm_url in scan_sitemaps:
@@ -447,11 +411,9 @@ def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
             if not locs:
                 continue
             urls.extend(locs)
-            # Stop early once we have enough candidates.
             if len(urls) >= MAX_PRODUCTS_PER_SITE * 4:
                 break
 
-    # Fallback: discover product-ish links on homepage when sitemaps are blocked.
     if not urls:
         home = smart_fetch(base + "/", force_playwright=True)
         if home:
@@ -469,14 +431,12 @@ def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
                     continue
                 if path.endswith(".pdf"):
                     continue
-                # PrestaShop often uses .html product URLs.
                 if path.endswith(".html") or re.search(r"/\d+[-_].+", path):
                     urls.append(u)
                 if len(urls) >= MAX_PRODUCTS_PER_SITE:
                     break
 
     seen_urls: set[str] = set()
-    # Deterministic scan order (sitemaps can reorder).
     for u in sorted(urls):
         if not u or u in seen_urls:
             continue
@@ -499,7 +459,6 @@ def extract_prestashop_products_from_sitemaps(base: str) -> list[dict]:
             "sizes": sizes,
         })
     return products
-
 
 def fetch_with_playwright(url: str, timeout: int = 25000, is_xml: bool = False) -> Optional[Soup]:
     """
@@ -554,7 +513,6 @@ def fetch_with_playwright(url: str, timeout: int = 25000, is_xml: bool = False) 
     except Exception as e:
         return None
 
-
 def visible_text_len(soup: Soup, max_chars: int = 1500) -> int:
     """Approximate amount of *visible* text on the page (ignores script/style)."""
     total = 0
@@ -570,7 +528,6 @@ def visible_text_len(soup: Soup, max_chars: int = 1500) -> int:
             break
     return total
 
-
 def smart_fetch(url: str, force_playwright: bool = False, expect_size_guide: bool = False) -> Optional[Soup]:
     """
     1. Essaie requests (rapide)
@@ -581,14 +538,9 @@ def smart_fetch(url: str, force_playwright: bool = False, expect_size_guide: boo
     soup = fetch_html(url)
     if soup is None:
         return fetch_with_playwright(url)
-    # BeautifulSoup.get_text() includes <script> content, which can make a JS shell
-    # look "non-empty" even though the real content is rendered client-side.
     if visible_text_len(soup) < 350:
         return fetch_with_playwright(url)
 
-    # For pages we *expect* to contain a size guide, be more aggressive:
-    # many sites return a JS shell (menus/footers) that looks "texty" but has no
-    # sizing content at all when fetched via requests.
     if expect_size_guide and not force_playwright:
         has_table = soup.find("table") is not None
         parts: list[str] = []
@@ -611,7 +563,6 @@ def smart_fetch(url: str, force_playwright: bool = False, expect_size_guide: boo
             if pw:
                 return pw
     return soup
-
 
 def detect_platform(base_url: str, soup: Soup) -> str:
     signals = []
@@ -680,7 +631,6 @@ def element_text(el) -> str:
     except Exception:
         return ""
 
-
 def element_is_size_guide(el) -> bool:
     """
     Regarde si un élément HTML ressemble à un guide de tailles.
@@ -691,28 +641,22 @@ def element_is_size_guide(el) -> bool:
     classes = " ".join(sorted(class_tokens))
     el_id   = (el.get("id") or "").lower()
 
-    # Avoid matching individual grid rows inside an already structured size guide.
     if any(re.search(r"(?:__row|--row)$", t) for t in class_tokens):
         if el.find("table") is None and len(el.find_all(["th", "td"])) < 2:
             return False
 
-    # Classes CSS exactes (tokens)
     if any(cls in class_tokens for cls in SIZE_CSS_CLASSES):
         return True
 
-    # Patterns regex sur les classes
     for pattern in SIZE_CSS_PATTERNS:
         if re.search(pattern, classes, re.I) or re.search(pattern, el_id, re.I):
             return True
-
-    # Data-attributes (ex: data-component="size-guide")
     for attr_name, attr_val in el.attrs.items():
         if isinstance(attr_name, str) and re.search(r"size[_-]?guide|size[_-]?chart|guide[_-]?taille", attr_name, re.I):
             return True
         if isinstance(attr_val, str) and re.search(r"size[_-]?guide|size[_-]?chart|guide[_-]?taille", attr_val, re.I):
             return True
 
-    # Contenu : au moins 4 tailles différentes + signaux de mensuration
     text = element_text(el)
     sizes_found = re.findall(
         r"\b(XXS|XS|XL|XXL|2XL|3XL|4XL|S|M|L"
@@ -731,7 +675,6 @@ def element_is_size_guide(el) -> bool:
 
     return False
 
-
 def extract_size_data(el, source_url: str) -> Optional[dict]:
     """
     Extrait les données d'un élément identifié comme guide de tailles.
@@ -749,7 +692,6 @@ def extract_size_data(el, source_url: str) -> Optional[dict]:
         for tr in rows_raw[1:]:
             cells = [element_text(td) for td in tr.find_all(["td", "th"])]
             if any(cells):
-                # Chaque ligne = dict {colonne: valeur}
                 row_dict = {}
                 for i, col in enumerate(headers):
                     row_dict[col] = cells[i] if i < len(cells) else ""
@@ -765,7 +707,6 @@ def extract_size_data(el, source_url: str) -> Optional[dict]:
     if len(items) >= 3:
         size_items = [element_text(i) for i in items if element_text(i)]
         joined = " ".join(size_items)
-        # Avoid menus/carousels: require actual size-like tokens.
         sizes_found = re.findall(
             r"\b(XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|EU\s*\d{2}|UK\s*\d+(?:\.\d)?|US\s*\d+(?:\.\d)?|\d{2,3}(?:[\.,]\d)?)\b",
             joined,
@@ -789,7 +730,6 @@ def extract_size_data(el, source_url: str) -> Optional[dict]:
             if len(cells) >= 2:
                 grid_rows.append(cells)
         if len(grid_rows) >= 2:
-            # Heuristic: if first row looks like headers, convert to a table.
             first = [c.strip() for c in grid_rows[0]]
             first_join = " ".join(first).lower()
             looks_like_header = any(k in first_join for k in ("eu", "uk", "us", "fr", "it", "cm", "mm", "in", "inch", "pouce"))
@@ -824,7 +764,6 @@ def extract_size_data(el, source_url: str) -> Optional[dict]:
 
     return None
 
-
 def _guide_quality_score(data: Optional[dict]) -> int:
     if not data:
         return 0
@@ -846,7 +785,6 @@ def extract_best_size_data(el, source_url: str) -> tuple[Optional[dict], object]
     best_el = el
 
     candidates = [el]
-    # Look for common sizing containers inside a modal/panel.
     for child in el.find_all(["table", "div", "section", "article", "ul", "dl"], limit=60):
         classes = " ".join(child.get("class", []) or []).lower()
         el_id = (child.get("id") or "").lower()
@@ -862,7 +800,6 @@ def extract_best_size_data(el, source_url: str) -> tuple[Optional[dict], object]
             best_el = c
 
     return best_data, best_el
-
 
 def scan_page(soup: Soup, url: str) -> list[dict]:
     """
@@ -903,7 +840,6 @@ def extract_size_guides_from_product_pages(products: list[dict], max_pages: int 
         if not purl:
             continue
 
-        # Try requests first; smart_fetch will escalate to Playwright if needed/available.
         soup = smart_fetch(purl, expect_size_guide=True)
         if not soup and USE_PLAYWRIGHT:
             soup = fetch_with_playwright(purl)
@@ -911,7 +847,6 @@ def extract_size_guides_from_product_pages(products: list[dict], max_pages: int 
             probed += 1
             continue
 
-        # 1) Direct extraction from the product page.
         guides = scan_page(soup, purl)
         if guides:
             for g in guides:
@@ -921,10 +856,8 @@ def extract_size_guides_from_product_pages(products: list[dict], max_pages: int 
                     g.setdefault("product_url", purl)
             guides_out.extend(guides)
             probed += 1
-            # Often the same guide applies site-wide; stop once we got something.
             break
 
-        # 2) Look for explicit size-guide links from the product page.
         for a in soup.find_all("a", href=True):
             text = (a.get_text(" ", strip=True) or "").lower()
             href = (a.get("href") or "").strip()
@@ -938,7 +871,6 @@ def extract_size_guides_from_product_pages(products: list[dict], max_pages: int 
         probed += 1
 
     return guides_out, urls_out
-
 
 def find_size_links(base_url: str, soup: Soup) -> list[str]:
     """Trouve les liens vers des pages de guide de tailles."""
@@ -972,12 +904,10 @@ def page_looks_like_size_guide(soup: Soup) -> bool:
         h1 = soup.find("h1")
         if h1:
             parts.append(h1.get_text(" ", strip=True) or "")
-        # Add a small slice of body text to avoid scanning huge pages.
         body_text = " ".join((soup.get_text(" ", strip=True) or "").split())
         parts.append(body_text[:2500])
         text = " ".join(p for p in parts if p).lower()
 
-        # Strong signals
         if any(k in text for k in [
             "guide des tailles",
             "guide taille",
@@ -988,7 +918,6 @@ def page_looks_like_size_guide(soup: Soup) -> bool:
         ]):
             return True
 
-        # Weaker signals: require "guide" and a sizing-related token.
         if "guide" in text and re.search(r"\b(size|sizing|taille|tailles|pointure|measure|mesure|mesures)\b", text, re.I):
             return True
     except Exception:
@@ -1006,13 +935,11 @@ def scrape_shopify(base: str) -> dict:
     result = {"size_guide_urls": [], "size_guides": [], "products": []}
     base   = base.rstrip("/")
 
-    # Pages CMS
     pages = fetch_json(f"{base}/pages.json?limit=250") or {}
     found_page = False
     for page in pages.get("pages", []):
         title  = page.get("title", "").lower()
         handle = page.get("handle", "")
-        # Only pick pages that are actually sizing-related (not any generic "guide").
         if any(kw in title for kw in ["taille", "tailles", "pointure", "size", "sizing", "mesure", "measure"]):
             url = f"{base}/pages/{handle}"
             result["size_guide_urls"].append({"url": url, "type": "page"})
@@ -1022,7 +949,6 @@ def scrape_shopify(base: str) -> dict:
                 result["size_guides"].extend(guides)
             found_page = True
 
-    # Bruteforce si rien trouvé
     if not found_page:
         for slug in ["guide-tailles", "guide-des-tailles", "size-guide",
                      "tailles", "fr/guide-tailles", "en/size-guide"]:
@@ -1034,7 +960,6 @@ def scrape_shopify(base: str) -> dict:
                     result["size_guides"].extend(scan_page(soup, url))
                 break
 
-    # Produits via API paginée
     remaining = MAX_PRODUCTS_PER_SITE if MAX_PRODUCTS_PER_SITE and MAX_PRODUCTS_PER_SITE > 0 else None
     page_num = 1
     while True:
@@ -1052,7 +977,6 @@ def scrape_shopify(base: str) -> dict:
                         sizes.append({"value": val, "available": v.get("available", True)})
                         break
 
-            # De-duplicate sizes while preserving order
             seen = set()
             uniq_sizes: list[dict] = []
             for s in sizes:
@@ -1080,7 +1004,6 @@ def scrape_shopify(base: str) -> dict:
             break
         page_num += 1
 
-    # Some themes expose size charts only inside product-page modals/panels.
     if USE_PLAYWRIGHT and not result.get("size_guides") and result.get("products"):
         probed = 0
         for prod in result["products"]:
@@ -1100,11 +1023,9 @@ def scrape_shopify(base: str) -> dict:
                         g.setdefault("product_title", prod.get("title", ""))
                         g.setdefault("product_url", purl)
                 result["size_guides"].extend(guides)
-                # Usually same guide applies to most products; stop early.
                 break
             probed += 1
     return result
-
 
 def scrape_prestashop(base: str) -> dict:
     """
@@ -1117,14 +1038,11 @@ def scrape_prestashop(base: str) -> dict:
     result = {"size_guide_urls": [], "size_guides": [], "products": []}
     base   = base.rstrip("/")
 
-    # Products (titles + best-effort sizes) via sitemap
     try:
         result["products"] = extract_prestashop_products_from_sitemaps(base)
     except Exception:
-        # Don't fail the whole scrape if product extraction breaks.
         pass
 
-    # Sitemap
     for sitemap_path in ["/sitemap.xml", "/fr/sitemap.xml"]:
         sm = fetch_html(base + sitemap_path)
         if not sm:
@@ -1135,7 +1053,6 @@ def scrape_prestashop(base: str) -> dict:
                 result["size_guide_urls"].append({"url": url, "type": "page"})
         break
 
-    # Slugs CMS courants
     for slug in ["/fr/contenu/16-guide-des-tailles", "/fr/guide-des-tailles",
                  "/content/16-guide-des-tailles", "/guide-des-tailles"]:
         url = base + slug
@@ -1152,7 +1069,6 @@ def scrape_prestashop(base: str) -> dict:
                 result["size_guides"].extend(guides)
             break
 
-    # PDFs workwear avec noms prévisibles
     for brand in ["mascot", "projob", "dickies", "francital", "portwest", "blaklader"]:
         for tmpl in [
             f"/img/cms/Guides%20des%20tailles/{brand}%20guide%20des%20tailles.pdf",
@@ -1166,7 +1082,6 @@ def scrape_prestashop(base: str) -> dict:
                     result["size_guide_urls"].append(entry)
                 break
 
-    # Scan homepage
     soup = smart_fetch(base)
     if soup:
         for url in find_size_links(base, soup):
@@ -1174,7 +1089,6 @@ def scrape_prestashop(base: str) -> dict:
             if entry not in result["size_guide_urls"]:
                 result["size_guide_urls"].append(entry)
 
-    # Extract tables from PDFs (best-effort)
     pdf_entries = [e for e in result.get("size_guide_urls", []) if isinstance(e, dict) and e.get("type") == "pdf"]
     for entry in pdf_entries[:4]:
         pdf_url = entry.get("url", "")
@@ -1183,7 +1097,6 @@ def scrape_prestashop(base: str) -> dict:
         if guides:
             result["size_guides"].extend(guides)
     return result
-
 
 def scrape_woocommerce(base: str) -> dict:
     result = {"size_guide_urls": [], "size_guides": [], "products": []}
@@ -1210,7 +1123,6 @@ def scrape_woocommerce(base: str) -> dict:
                 break
 
     return result
-
 
 def scrape_generic(base: str, force_playwright: bool = False) -> dict:
     result = {"size_guide_urls": [], "size_guides": [], "products": []}
@@ -1330,18 +1242,14 @@ def scrape_site(raw_url: str) -> dict:
         "errors":          [],
     }
 
-    # Prada : cas spécial
     if "prada.com" in base:
         result["platform"] = "Custom JS / Next.js (anti-bot Akamai)"
         result.update(PRADA_DATA)
         try:
-            # Best-effort: extract product URLs/titles from public sitemaps
             result["products"] = extract_prada_products_from_sitemaps(base, limit=MAX_PRODUCTS_PER_SITE)
             if not result["products"]:
                 result["errors"].append("No products found in sitemaps")
             else:
-                # Best-effort: extract available sizes from each product page.
-                # Keep it lightweight: we only fetch the limited set of products.
                 for p in result["products"]:
                     try:
                         purl = (p.get("url") or "").strip()
@@ -1358,7 +1266,6 @@ def scrape_site(raw_url: str) -> dict:
             result["errors"].append(f"Prada product sitemap extraction failed: {e}")
         return result
 
-    # Fetch homepage
     home_soup = smart_fetch(base)
     if not home_soup:
         result["errors"].append("Homepage inaccessible")
@@ -1368,7 +1275,6 @@ def scrape_site(raw_url: str) -> dict:
     platform = detect_platform(base, home_soup)
     result["platform"] = platform
 
-    # Dispatch
     dispatchers = {
         "shopify":     lambda: scrape_shopify(base),
         "prestashop":  lambda: scrape_prestashop(base),
@@ -1382,23 +1288,18 @@ def scrape_site(raw_url: str) -> dict:
         needs_pw = len(home_soup.get_text(strip=True)) < 400
         pr = scrape_generic(base, force_playwright=needs_pw)
 
-    # Fallback générique si scraper spécialisé ne trouve rien
     if not pr.get("size_guide_urls") and platform not in ("custom",):
         gen = scrape_generic(base)
         for k in ("size_guide_urls", "size_guides", "products"):
             pr[k] = pr.get(k, []) + gen.get(k, [])
 
-    # Liens homepage
     for url in find_size_links(base, home_soup):
         entry = {"url": url, "type": "pdf" if ".pdf" in url.lower() else "page"}
         if entry not in pr.get("size_guide_urls", []):
             pr.setdefault("size_guide_urls", []).append(entry)
 
-    # Always attempt extraction for discovered guide URLs (including those found on homepage).
-    # This avoids a common failure mode where specialized scrapers collect URLs but never parse them.
     scanned_pages: set[str] = set()
 
-    # Validate/prune size-guide URLs: avoid keeping 404s and irrelevant redirects.
     validated_urls: list[dict] = []
     seen_urls: set[str] = set()
     for entry in pr.get("size_guide_urls", []) or []:
@@ -1418,13 +1319,11 @@ def scrape_site(raw_url: str) -> dict:
                 validated_urls.append(entry)
                 seen_urls.add(url)
                 continue
-            # Keep accessible PDFs even if table extraction fails.
             if head_ok(url):
                 validated_urls.append(entry)
                 seen_urls.add(url)
             continue
 
-        # page
         if url not in scanned_pages:
             page_soup = smart_fetch(url, expect_size_guide=True)
             if not page_soup:
@@ -1441,14 +1340,12 @@ def scrape_site(raw_url: str) -> dict:
                 validated_urls.append(entry)
                 seen_urls.add(url)
             else:
-                # Keep the URL only if the page genuinely looks sizing-related.
                 if page_looks_like_size_guide(page_soup):
                     validated_urls.append(entry)
                     seen_urls.add(url)
 
             scanned_pages.add(url)
         else:
-            # Already scanned via another path; keep it (deduped) as-is.
             validated_urls.append(entry)
             seen_urls.add(url)
 
@@ -1461,14 +1358,12 @@ def scrape_site(raw_url: str) -> dict:
         "products":        pr.get("products", []),
     })
 
-    # Generic fallback: try public sitemaps for product URLs (fast, no crawling).
     if not result.get("products"):
         try:
             result["products"] = extract_products_from_public_sitemaps(base, limit=MAX_PRODUCTS_PER_SITE)
         except Exception as e:
             result.setdefault("errors", []).append(f"Product sitemap extraction failed: {e}")
 
-    # If we still have no size guides, probe a few product pages.
     if not result.get("size_guides") and result.get("products"):
         try:
             guides, extra_urls = extract_size_guides_from_product_pages(result["products"], max_pages=3)
@@ -1487,7 +1382,6 @@ def scrape_site(raw_url: str) -> dict:
         result.setdefault("errors", []).append("No accessible size guide URL found")
 
     return result
-
 
 def save_json(data, path: str):
     with open(path, "w", encoding="utf-8") as f:
@@ -1545,9 +1439,6 @@ def normalize_split_outputs(out_dir: str) -> None:
         except Exception:
             continue
 
-
-
-
 def split_existing_outputs(out_dir: str) -> None:
     converted = 0
     for name in os.listdir(out_dir):
@@ -1574,9 +1465,6 @@ def split_existing_outputs(out_dir: str) -> None:
         except Exception:
             continue
 
-
-
-
 def infer_gender(text: str) -> str:
     t = (text or "").lower()
     if not t:
@@ -1599,9 +1487,6 @@ def infer_product_type_from_url(url: str) -> str:
         if not parts:
             return ""
 
-        # Strip locale prefixes:
-        # - /fr/fr/... (two segments)
-        # - /fr-fr/... or /en_ad/... (single segment)
         if parts and re.fullmatch(r"[a-z]{2}[-_][a-z]{2}", parts[0], flags=re.I):
             parts = parts[1:]
         elif len(parts) >= 2 and re.fullmatch(r"[a-z]{2}", parts[0], flags=re.I) and re.fullmatch(r"[a-z]{2}", parts[1], flags=re.I):
@@ -1610,7 +1495,6 @@ def infer_product_type_from_url(url: str) -> str:
         if not parts:
             return ""
 
-        # Prada PDP pattern: /<cc>/<ll>/p/<slug>/<sku>
         if parts[0].lower() == "p" and len(parts) >= 2:
             slug = parts[1]
             s = slug.lower()
@@ -1630,23 +1514,18 @@ def infer_product_type_from_url(url: str) -> str:
             for k, v in mapping.items():
                 if k in s:
                     return v
-            # fallback: first word of slug
             return re.sub(r"[-_]+", " ", slug).strip().split(" ")[0].lower()
 
-        # Common product-ish prefixes
         first = parts[0]
         if first.lower() == "products":
-            # Shopify: /products/<handle> -> not a useful product *type*.
             return ""
         if first.lower() == "product" and len(parts) >= 2:
-            # e.g. /product/<model>/<variant>
             candidate = parts[1]
             candidate = re.sub(r"\.(html?|php)$", "", candidate, flags=re.I)
             candidate = re.sub(r"^\d+[-_]+", "", candidate)
             candidate = re.sub(r"[-_]+", " ", candidate).strip()
             return candidate
 
-        # If the first segment is a product filename slug, don't treat it as a type.
         if first.lower().endswith(".html") or re.search(r"-p\d+\.html$", first, re.I):
             return ""
 
@@ -1685,7 +1564,6 @@ def infer_title_from_url(url: str) -> str:
         segs = [s for s in (p.path or "").split("/") if s]
         if not segs:
             return ""
-        # Prada PDP pattern: .../p/<slug>/<sku>
         if "p" in [s.lower() for s in segs]:
             idx = [s.lower() for s in segs].index("p")
             if idx + 1 < len(segs):
@@ -1696,12 +1574,10 @@ def infer_title_from_url(url: str) -> str:
             candidate = segs[-1]
 
         candidate = re.sub(r"\.(html?|php)$", "", candidate, flags=re.I)
-        # Remove numeric id prefixes like 12345-
         candidate = re.sub(r"^\d+[-_]+", "", candidate)
         candidate = re.sub(r"[-_]+", " ", candidate).strip()
         if not candidate or len(candidate) < 3:
             return ""
-        # Keep common acronyms in uppercase
         words = []
         for w in candidate.split():
             if w.upper() in ("S1", "S1P", "S2", "S3", "SRC", "FO", "ESD", "SR", "WR", "WRU", "HI", "CI", "HRO"):
@@ -1711,7 +1587,6 @@ def infer_title_from_url(url: str) -> str:
         return " ".join(words)
     except Exception:
         return ""
-
 
 def fetch_sitemap_xml(url: str) -> Optional[Soup]:
     """Fetch an XML sitemap (requests-first, Playwright fallback)."""
@@ -1735,7 +1610,6 @@ def fetch_sitemap_soup(url: str) -> Optional[Soup]:
             return BeautifulSoup(raw, _bs4_parser(is_xml=True))
     except Exception:
         return None
-    # Non-gz: keep the existing requests-first + Playwright fallback behavior.
     return fetch_sitemap_xml(url)
 
 
@@ -1755,7 +1629,6 @@ def discover_sitemap_urls(base: str) -> list[str]:
     except Exception:
         pass
 
-    # Common sitemap locations across CMSs.
     out.extend([
         base + "/sitemap.xml",
         base + "/sitemap.xml.gz",
@@ -1789,7 +1662,6 @@ def is_probably_product_url(url: str) -> bool:
         if any(path.endswith(ext) for ext in (".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg")):
             return False
 
-        # Common product URL patterns.
         if "/products/" in path or "/product/" in path:
             return True
         if re.search(r"/p/[^/]+", path):
@@ -1809,7 +1681,6 @@ def extract_products_from_public_sitemaps(base: str, limit: int) -> list[dict]:
     if not limit or limit <= 0:
         return []
 
-    # 1) Find a sitemap index (or sitemap) we can parse.
     sitemap_root: Optional[Soup] = None
     root_url: str = ""
     for candidate in discover_sitemap_urls(base):
@@ -1825,12 +1696,10 @@ def extract_products_from_public_sitemaps(base: str, limit: int) -> list[dict]:
     if not locs:
         return []
 
-    # 2) If it's an index, pick product-like child sitemaps first.
     child_sitemaps: list[str] = []
     if sitemap_root.find("sitemapindex") is not None or (locs and any(u.lower().endswith((".xml", ".xml.gz")) for u in locs[:10])):
         child_sitemaps = [u for u in locs if (u or "").lower().endswith((".xml", ".xml.gz"))]
     else:
-        # It's already a urlset
         child_sitemaps = [root_url]
 
     preferred = [u for u in child_sitemaps if re.search(r"product|produit|pdp", u, re.I)]
@@ -1869,14 +1738,11 @@ def extract_products_from_public_sitemaps(base: str, limit: int) -> list[dict]:
     products = sorted(products, key=lambda x: (x.get("url") or "").lower())
     return products[:limit]
 
-
 def extract_prada_products_from_sitemaps(base: str, limit: int) -> list[dict]:
     """Extract product-ish URLs from Prada sitemaps (no product page crawling)."""
     base = base.rstrip("/")
     products: list[dict] = []
 
-    # Prada provides explicit product sitemap indexes in robots.txt.
-    # Prefer sitemap_index_0.xml which lists sitemap_product_*.xml.
     sitemap_urls: list[str] = []
     try:
         r = requests.get(base + "/robots.txt", headers=make_headers(), timeout=15)
@@ -1903,10 +1769,8 @@ def extract_prada_products_from_sitemaps(base: str, limit: int) -> list[dict]:
             return
         seen_urls.add(u)
         ul = u.lower()
-        # Prada PDP URLs look like /<cc>/<ll>/p/<slug>/<sku>
         if not re.search(r"/[^/]{2}/[^/]{2}/p/", ul):
             return
-        # Avoid obvious non-product URLs
         if any(x in ul for x in ("/search", "/store", "/content/", "/customer", "/login", "/cart", "/wishlist", "/info/")):
             return
         title = infer_title_from_url(u)
@@ -1921,7 +1785,6 @@ def extract_prada_products_from_sitemaps(base: str, limit: int) -> list[dict]:
             "url": u,
         })
 
-    # Parse sitemap(s)
     for sm_url in sitemap_urls:
         if len(products) >= limit:
             break
@@ -1929,12 +1792,10 @@ def extract_prada_products_from_sitemaps(base: str, limit: int) -> list[dict]:
         if not soup:
             continue
         locs = [loc.get_text(strip=True) for loc in soup.find_all("loc")]
-        # If it's an index, follow product children only
         if locs and any(u.lower().endswith(".xml") for u in locs[:5]):
             child_sitemaps = [u for u in locs if u.lower().endswith(".xml")]
             preferred = [u for u in child_sitemaps if re.search(r"sitemap_product_", u, re.I)]
 
-            # Prefer readable locales first (FR/fr, FR/en, EU/en, GB/en, US/en)
             prefs = [
                 ("FR", "fr"), ("FR", "en"),
                 ("EU", "en"), ("GB", "en"), ("US", "en"),
@@ -1949,7 +1810,6 @@ def extract_prada_products_from_sitemaps(base: str, limit: int) -> list[dict]:
                 for i, (pcc, pll) in enumerate(prefs):
                     if cc == pcc and ll == pll:
                         return i
-                # Penalize non-latin locales a bit
                 if ll in ("ar", "zh", "ja", "ko", "ru"):
                     return 9_000
                 return 1_000
@@ -1966,13 +1826,11 @@ def extract_prada_products_from_sitemaps(base: str, limit: int) -> list[dict]:
                     if len(products) >= limit:
                         break
         else:
-            # Non-index sitemaps: still only keep /p/ URLs via add_product_url
             for u in locs:
                 add_product_url(u)
                 if len(products) >= limit:
                     break
 
-    # Deterministic ordering
     products = sorted(products, key=lambda x: (x.get("url") or "").lower())
     return products[:limit]
 
@@ -1989,7 +1847,6 @@ def save_products_site_json(site_result: dict, path: str):
             "sizes": (p.get("sizes") or []),
         })
 
-    # Deterministic ordering
     products_out = stable_sorted_unique(
         products_out,
         key_fn=lambda x: (
@@ -2022,7 +1879,6 @@ def save_size_guides_site_json(site_result: dict, path: str):
             guide["raw_text"] = sg.get("raw_text") or ""
         guides_out.append(guide)
 
-    # Deterministic ordering
     guides_out = stable_sorted_unique(
         guides_out,
         key_fn=lambda x: (
@@ -2052,7 +1908,6 @@ def main():
     for site in sites:
         try:
             r = scrape_site(site)
-            # JSON individuel par site (2 fichiers demandés)
             slug = domain_to_slug(r["domain"])
             save_products_site_json(r, os.path.join(out, f"products_{slug}.json"))
             save_size_guides_site_json(r, os.path.join(out, f"size_guide_{slug}.json"))
@@ -2065,7 +1920,6 @@ def main():
             slug = urlparse(site).netloc.replace(".", "_") if isinstance(site, str) else "site"
             save_products_site_json(err_result, os.path.join(out, f"products_{slug}.json"))
             save_size_guides_site_json(err_result, os.path.join(out, f"size_guide_{slug}.json"))
-
 
 if __name__ == "__main__":
     main()
