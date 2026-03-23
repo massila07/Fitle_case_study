@@ -23,8 +23,7 @@ Thumbs.db
 .idea/
 
 # Project outputs (generated)
-output/
-output_*/
+
 
 # Local backups / scratch scripts
 script_backup_*.py

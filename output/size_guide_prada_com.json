@@ -1,0 +1,242 @@
+{
+  "size_guides": [
+    {
+      "category": "Men's Ready-to-Wear",
+      "gender": "M",
+      "form": "table",
+      "columns": [
+        "IT",
+        "FR",
+        "UK",
+        "US",
+        "chest_cm",
+        "waist_cm"
+      ],
+      "rows": [
+        {
+          "IT": "44",
+          "FR": "44",
+          "UK": "34",
+          "US": "34",
+          "chest_cm": "88",
+          "waist_cm": "74"
+        },
+        {
+          "IT": "46",
+          "FR": "46",
+          "UK": "36",
+          "US": "36",
+          "chest_cm": "92",
+          "waist_cm": "78"
+        },
+        {
+          "IT": "48",
+          "FR": "48",
+          "UK": "38",
+          "US": "38",
+          "chest_cm": "96",
+          "waist_cm": "82"
+        },
+        {
+          "IT": "50",
+          "FR": "50",
+          "UK": "40",
+          "US": "40",
+          "chest_cm": "100",
+          "waist_cm": "86"
+        },
+        {
+          "IT": "52",
+          "FR": "52",
+          "UK": "42",
+          "US": "42",
+          "chest_cm": "104",
+          "waist_cm": "90"
+        },
+        {
+          "IT": "54",
+          "FR": "54",
+          "UK": "44",
+          "US": "44",
+          "chest_cm": "108",
+          "waist_cm": "94"
+        }
+      ]
+    },
+    {
+      "category": "Men's Shoes",
+      "gender": "M",
+      "form": "table",
+      "columns": [
+        "UK",
+        "FR",
+        "US",
+        "foot_cm"
+      ],
+      "rows": [
+        {
+          "UK": "6",
+          "FR": "39",
+          "US": "6.5",
+          "foot_cm": "25.0"
+        },
+        {
+          "UK": "7",
+          "FR": "40",
+          "US": "7.5",
+          "foot_cm": "26.0"
+        },
+        {
+          "UK": "8",
+          "FR": "41",
+          "US": "8.5",
+          "foot_cm": "27.0"
+        },
+        {
+          "UK": "9",
+          "FR": "42.5",
+          "US": "9.5",
+          "foot_cm": "28.0"
+        },
+        {
+          "UK": "10",
+          "FR": "44",
+          "US": "10.5",
+          "foot_cm": "29.0"
+        },
+        {
+          "UK": "11",
+          "FR": "45",
+          "US": "11.5",
+          "foot_cm": "30.0"
+        }
+      ]
+    },
+    {
+      "category": "Women's Ready-to-Wear",
+      "gender": "F",
+      "form": "table",
+      "columns": [
+        "IT",
+        "FR",
+        "UK",
+        "US",
+        "chest_cm",
+        "waist_cm",
+        "hips_cm"
+      ],
+      "rows": [
+        {
+          "IT": "36",
+          "FR": "34",
+          "UK": "6",
+          "US": "0",
+          "chest_cm": "80",
+          "waist_cm": "59",
+          "hips_cm": "86"
+        },
+        {
+          "IT": "38",
+          "FR": "36",
+          "UK": "8",
+          "US": "2",
+          "chest_cm": "84",
+          "waist_cm": "63",
+          "hips_cm": "90"
+        },
+        {
+          "IT": "40",
+          "FR": "38",
+          "UK": "10",
+          "US": "4",
+          "chest_cm": "88",
+          "waist_cm": "66",
+          "hips_cm": "93"
+        },
+        {
+          "IT": "42",
+          "FR": "40",
+          "UK": "12",
+          "US": "6",
+          "chest_cm": "92",
+          "waist_cm": "70",
+          "hips_cm": "97"
+        },
+        {
+          "IT": "44",
+          "FR": "42",
+          "UK": "14",
+          "US": "8",
+          "chest_cm": "96",
+          "waist_cm": "74",
+          "hips_cm": "101"
+        },
+        {
+          "IT": "46",
+          "FR": "44",
+          "UK": "16",
+          "US": "10",
+          "chest_cm": "100",
+          "waist_cm": "78",
+          "hips_cm": "105"
+        }
+      ]
+    },
+    {
+      "category": "Women's Shoes",
+      "gender": "F",
+      "form": "table",
+      "columns": [
+        "IT",
+        "FR",
+        "UK",
+        "US",
+        "foot_cm"
+      ],
+      "rows": [
+        {
+          "IT": "35",
+          "FR": "35",
+          "UK": "2.5",
+          "US": "4.5",
+          "foot_cm": "22.0"
+        },
+        {
+          "IT": "36",
+          "FR": "36",
+          "UK": "3.5",
+          "US": "5.5",
+          "foot_cm": "23.0"
+        },
+        {
+          "IT": "37",
+          "FR": "37",
+          "UK": "4.5",
+          "US": "6.5",
+          "foot_cm": "24.0"
+        },
+        {
+          "IT": "38",
+          "FR": "38",
+          "UK": "5.5",
+          "US": "7.5",
+          "foot_cm": "25.0"
+        },
+        {
+          "IT": "39",
+          "FR": "39",
+          "UK": "6.5",
+          "US": "8.5",
+          "foot_cm": "26.0"
+        },
+        {
+          "IT": "40",
+          "FR": "40",
+          "UK": "7.5",
+          "US": "9.5",
+          "foot_cm": "27.0"
+        }
+      ]
+    }
+  ]
+}

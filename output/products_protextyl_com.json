@@ -1,0 +1,114 @@
+{
+  "products": [
+    {
+      "title": "Veste de pluie haute visibilité 4324 - BLAKLADER",
+      "url": "https://www.protextyl.com/1161-veste-de-pluie-haute-visibilite-4324-blaklader.html",
+      "sizes": [
+        {
+          "value": "XS",
+          "available": true
+        },
+        {
+          "value": "S",
+          "available": true
+        },
+        {
+          "value": "M",
+          "available": true
+        },
+        {
+          "value": "L",
+          "available": true
+        },
+        {
+          "value": "XL",
+          "available": true
+        },
+        {
+          "value": "2XL",
+          "available": true
+        },
+        {
+          "value": "3XL",
+          "available": true
+        },
+        {
+          "value": "4XL",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": "Sweat de travail haute visibilité 100 % coton 3359 - BLAKLADER",
+      "url": "https://www.protextyl.com/1576-sweat-haute-visibilite-3359-100-coton-blaklader.html",
+      "sizes": [
+        {
+          "value": "XS",
+          "available": true
+        },
+        {
+          "value": "S",
+          "available": true
+        },
+        {
+          "value": "M",
+          "available": true
+        },
+        {
+          "value": "L",
+          "available": true
+        },
+        {
+          "value": "XL",
+          "available": true
+        },
+        {
+          "value": "2XL",
+          "available": true
+        },
+        {
+          "value": "3XL",
+          "available": true
+        },
+        {
+          "value": "4XL",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": "Veste de travail thermique Dartford 15515-249 - MASCOT",
+      "url": "https://www.protextyl.com/1688-veste-thermique-dartford-15515-249-mascot.html",
+      "sizes": [
+        {
+          "value": "S",
+          "available": true
+        },
+        {
+          "value": "M",
+          "available": true
+        },
+        {
+          "value": "L",
+          "available": true
+        },
+        {
+          "value": "XL",
+          "available": true
+        },
+        {
+          "value": "2XL",
+          "available": true
+        },
+        {
+          "value": "3XL",
+          "available": true
+        },
+        {
+          "value": "4XL",
+          "available": true
+        }
+      ]
+    }
+  ]
+}

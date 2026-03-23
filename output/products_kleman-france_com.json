@@ -1,0 +1,142 @@
+{
+  "products": [
+    {
+      "title": "BALLAST FLK COGNAC",
+      "url": "https://kleman-france.com/products/ballast-flk-cognac",
+      "sizes": [
+        {
+          "value": "36",
+          "available": true
+        },
+        {
+          "value": "37",
+          "available": true
+        },
+        {
+          "value": "38",
+          "available": true
+        },
+        {
+          "value": "39",
+          "available": true
+        },
+        {
+          "value": "40",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": "EMBRUNS OAK MARRON",
+      "url": "https://kleman-france.com/products/embruns-oak-marron",
+      "sizes": [
+        {
+          "value": "36",
+          "available": true
+        },
+        {
+          "value": "37",
+          "available": true
+        },
+        {
+          "value": "38",
+          "available": true
+        },
+        {
+          "value": "39",
+          "available": true
+        },
+        {
+          "value": "40",
+          "available": true
+        },
+        {
+          "value": "41",
+          "available": true
+        },
+        {
+          "value": "42",
+          "available": true
+        },
+        {
+          "value": "43",
+          "available": false
+        },
+        {
+          "value": "44",
+          "available": false
+        },
+        {
+          "value": "45",
+          "available": true
+        },
+        {
+          "value": "46",
+          "available": false
+        }
+      ]
+    },
+    {
+      "title": "PADRINI FP NOIR+GUEPARD",
+      "url": "https://kleman-france.com/products/padrini-fp-noir-guepard",
+      "sizes": [
+        {
+          "value": "35",
+          "available": true
+        },
+        {
+          "value": "36",
+          "available": true
+        },
+        {
+          "value": "37",
+          "available": false
+        },
+        {
+          "value": "38",
+          "available": true
+        },
+        {
+          "value": "39",
+          "available": true
+        },
+        {
+          "value": "40",
+          "available": true
+        },
+        {
+          "value": "41",
+          "available": false
+        },
+        {
+          "value": "42",
+          "available": true
+        },
+        {
+          "value": "43",
+          "available": true
+        },
+        {
+          "value": "44",
+          "available": false
+        },
+        {
+          "value": "45",
+          "available": false
+        },
+        {
+          "value": "46",
+          "available": true
+        },
+        {
+          "value": "47",
+          "available": false
+        },
+        {
+          "value": "48",
+          "available": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "products": [
+    {
+      "title": "Ceinture",
+      "url": "https://www.prada.com/fr/fr/p/ceinture/2CC004_053_F00XF",
+      "sizes": [
+        {
+          "value": "60",
+          "available": false
+        },
+        {
+          "value": "65",
+          "available": false
+        },
+        {
+          "value": "70",
+          "available": false
+        },
+        {
+          "value": "75",
+          "available": false
+        },
+        {
+          "value": "80",
+          "available": true
+        },
+        {
+          "value": "85",
+          "available": true
+        },
+        {
+          "value": "90",
+          "available": true
+        },
+        {
+          "value": "95",
+          "available": true
+        },
+        {
+          "value": "100",
+          "available": true
+        },
+        {
+          "value": "105",
+          "available": true
+        },
+        {
+          "value": "110",
+          "available": true
+        },
+        {
+          "value": "115",
+          "available": true
+        },
+        {
+          "value": "120",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": "Ceinture",
+      "url": "https://www.prada.com/fr/fr/p/ceinture/2CC004_053_F0RD7",
+      "sizes": [
+        {
+          "value": "60",
+          "available": false
+        },
+        {
+          "value": "65",
+          "available": false
+        },
+        {
+          "value": "70",
+          "available": false
+        },
+        {
+          "value": "75",
+          "available": false
+        },
+        {
+          "value": "80",
+          "available": true
+        },
+        {
+          "value": "85",
+          "available": true
+        },
+        {
+          "value": "90",
+          "available": true
+        },
+        {
+          "value": "95",
+          "available": true
+        },
+        {
+          "value": "100",
+          "available": true
+        },
+        {
+          "value": "105",
+          "available": true
+        },
+        {
+          "value": "110",
+          "available": true
+        },
+        {
+          "value": "115",
+          "available": true
+        },
+        {
+          "value": "120",
+          "available": true
+        }
+      ]
+    },
+    {
+      "title": "Mini Robe En Denim Bio",
+      "url": "https://www.prada.com/fr/fr/p/mini-robe-en-denim-bio/GFA122_1ZAB_F0008_S_212",
+      "sizes": [
+        {
+          "value": "36S",
+          "available": false
+        },
+        {
+          "value": "36",
+          "available": false
+        },
+        {
+          "value": "38S",
+          "available": false
+        },
+        {
+          "value": "38",
+          "available": false
+        },
+        {
+          "value": "40S",
+          "available": false
+        },
+        {
+          "value": "40",
+          "available": false
+        },
+        {
+          "value": "42S",
+          "available": false
+        },
+        {
+          "value": "42",
+          "available": false
+        },
+        {
+          "value": "44S",
+          "available": false
+        },
+        {
+          "value": "44",
+          "available": false
+        },
+        {
+          "value": "46S",
+          "available": false
+        },
+        {
+          "value": "46",
+          "available": false
+        },
+        {
+          "value": "48S",
+          "available": false
+        },
+        {
+          "value": "48",
+          "available": false
+        }
+      ]
+    }
+  ]
+}
